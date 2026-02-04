@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Campus Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif}
+body{display:flex;background:linear-gradient(135deg,#141e30,#243b55);color:#fff;height:100vh}
+
+/* Sidebar */
+.sidebar{width:230px;background:rgba(0,0,0,.3);padding:20px}
+.sidebar h2{text-align:center;margin-bottom:25px}
+.sidebar li{list-style:none;padding:12px;margin:10px 0;border-radius:8px;cursor:pointer}
+.sidebar li:hover{background:rgba(255,255,255,.2)}
+
+/* Main */
+.main{flex:1;padding:25px;overflow-y:auto}
+.page{display:none}
+.page.active{display:block}
+
+.card{background:rgba(255,255,255,.1);padding:20px;border-radius:12px;margin-bottom:20px}
+input,button{padding:8px;border-radius:6px;border:none;margin-top:6px}
+button{background:#00ffc8;cursor:pointer}
+
+.progress-bar{background:#444;border-radius:10px;height:15px;margin-top:10px}
+.progress{height:100%;width:0;background:#00ffc8;border-radius:10px}
+
+table{width:100%;margin-top:10px;border-collapse:collapse}
+td,th{padding:8px;border-bottom:1px solid rgba(255,255,255,.2)}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>🎓 Campus</h2>
+  <ul>
+    <li onclick="showPage('dashboard')">Dashboard</li>
+    <li onclick="showPage('profile')">Profile</li>
+    <li onclick="showPage('attendance')">Attendance</li>
+    <li onclick="showPage('announcements')">Announcements</li>
+  </ul>
+</div>
+
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="page active">
+    <div class="card">
+      <h2>Welcome, <span id="studentName">Student</span> 👋</h2>
+      <p>Department: <span id="studentDept">—</span></p>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="profile" class="page">
+    <div class="card">
+      <h2>Edit Profile</h2>
+      <input id="nameInput" placeholder="Name">
+      <input id="deptInput" placeholder="Department">
+      <button onclick="saveProfile()">Save</button>
+    </div>
+  </div>
+
+  <!-- ATTENDANCE -->
+  <div id="attendance" class="page">
+    <div class="card">
+      <h2>Attendance Tracker</h2>
+      <input id="totalClasses" type="number" placeholder="Total Classes">
+      <input id="attendedClasses" type="number" placeholder="Attended Classes">
+      <button onclick="calculateAttendance()">Calculate</button>
+      <div class="progress-bar"><div class="progress" id="attendanceBar"></div></div>
+      <p id="attendanceText"></p>
+    </div>
+  </div>
+
+  <!-- ANNOUNCEMENTS -->
+  <div id="announcements" class="page">
+    <div class="card">
+      <h2>Add Announcement</h2>
+      <input id="announceInput" placeholder="Write announcement">
+      <button onclick="addAnnouncement()">Post</button>
+    </div>
+    <div id="announcementList"></div>
+  </div>
+
+</div>
+
+<script>
+function showPage(pageId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'))
+  document.getElementById(pageId).classList.add('active')
+}
+
+/* PROFILE SAVE */
+function saveProfile(){
+  const name=nameInput.value
+  const dept=deptInput.value
+  localStorage.setItem("studentName",name)
+  localStorage.setItem("studentDept",dept)
+  loadProfile()
+}
+
+/* LOAD PROFILE */
+function loadProfile(){
+  const name=localStorage.getItem("studentName")||"Student"
+  const dept=localStorage.getItem("studentDept")||"Not set"
+  studentName.innerText=name
+  studentDept.innerText=dept
+  nameInput.value=name
+  deptInput.value=dept
+}
+
+/* ATTENDANCE */
+function calculateAttendance(){
+  const total=totalClasses.value
+  const attended=attendedClasses.value
+  const percent=Math.round((attended/total)*100)
+  attendanceBar.style.width=percent+"%"
+  attendanceText.innerText="Attendance: "+percent+"%"
+}
+
+/* ANNOUNCEMENTS */
+function addAnnouncement(){
+  const text=announceInput.value
+  if(!text)return
+  const div=document.createElement("div")
+  div.className="card"
+  div.innerText="📢 "+text
+  announcementList.prepend(div)
+  announceInput.value=""
+}
+
+/* INIT */
+loadProfile()
+</script>
+
+</body>
+</html>
